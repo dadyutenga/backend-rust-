@@ -13,6 +13,8 @@ Exit: `make uds-test` passes; docs describe every semantic rule; the Rust backen
 
 ## Phase 1 — Document Lab and feasibility proof
 
+**Status: implemented on synthetic fixtures; results in [PHASE1_FINDINGS.md](PHASE1_FINDINGS.md). Not yet proven on real documents.**
+
 Goal: prove the hardest technical assumptions cheaply before building product. Local files and the local filesystem only — no new databases, queues or services.
 
 Scope:
@@ -20,7 +22,7 @@ Scope:
 - Page rendering to PNG for visual comparison.
 - OCR evaluation on scanned documents (PaddleOCR vs Tesseract).
 - A fixture set of licensed sample documents (invoices, quotations, receipts, delivery notes) with expected extractions, including Swahili and mixed-language documents.
-- A throw-away lab UI to inspect extraction against the source page.
+- An inspection tool for extraction against the source page (the `udip-lab extract` overlay images; a web UI was judged unnecessary for now).
 
 Proposed exit criteria *(proposed)*:
 - Normalized page model produced for the whole fixture set with no unhandled exceptions.

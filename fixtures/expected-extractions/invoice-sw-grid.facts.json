@@ -1,0 +1,26 @@
+{
+  "pages": 1,
+  "page_size": [
+    595,
+    842
+  ],
+  "strings": [
+    "Mwanga Traders Ltd",
+    "ANKARA",
+    "ANK-2026-0231",
+    "Kilimo Bora Cooperative",
+    "4,757,170.00",
+    "725,670.00",
+    "Saruji mfuko wa kilo 50"
+  ],
+  "total": "4,757,170.00",
+  "accent": "#1f4e79",
+  "title_font_contains": "Bold",
+  "table": {
+    "style": "grid",
+    "rows": 5,
+    "columns": 4
+  },
+  "embedded_fonts": true,
+  "file": "invoice-sw-grid.pdf"
+}

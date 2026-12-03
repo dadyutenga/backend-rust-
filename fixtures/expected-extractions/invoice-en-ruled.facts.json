@@ -1,0 +1,26 @@
+{
+  "pages": 1,
+  "page_size": [
+    595,
+    842
+  ],
+  "strings": [
+    "Mwanga Traders Ltd",
+    "INVOICE",
+    "INV-2026-0145",
+    "Kilimo Bora Cooperative",
+    "4,757,170.00",
+    "725,670.00",
+    "Portland cement 50kg bag"
+  ],
+  "total": "4,757,170.00",
+  "accent": "#087a52",
+  "title_font_contains": "Bold",
+  "table": {
+    "style": "ruled",
+    "rows": 5,
+    "columns": 4
+  },
+  "embedded_fonts": false,
+  "file": "invoice-en-ruled.pdf"
+}

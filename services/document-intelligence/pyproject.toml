@@ -1,0 +1,16 @@
+[project]
+name = "udip-lab"
+version = "0.1.0"
+description = "Document Lab: extraction experiments that produce the UDIP normalized page model."
+requires-python = ">=3.11"
+dependencies = ["pymupdf>=1.24", "pillow>=10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "jsonschema>=4.21", "rfc3339-validator>=0.1.4", "fonttools>=4.50"]
+
+[project.scripts]
+udip-lab = "udip_lab.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

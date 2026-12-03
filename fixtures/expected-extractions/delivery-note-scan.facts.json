@@ -1,0 +1,22 @@
+{
+  "pages": 1,
+  "page_size": [
+    595,
+    842
+  ],
+  "strings": [
+    "DELIVERY NOTE",
+    "DN-2026-0318",
+    "Kilimo Bora Cooperative",
+    "Portland cement 50kg bag",
+    "Roofing sheet 3m"
+  ],
+  "scanned": true,
+  "table": {
+    "style": "none",
+    "rows": 0,
+    "columns": 0
+  },
+  "embedded_fonts": false,
+  "file": "delivery-note-scan.pdf"
+}
