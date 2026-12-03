@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:udip:schema:page-model:0.1",
+  "title": "UDIP normalized page model 0.1",
+  "description": "Extractor-independent description of a source document's pages. Coordinates are points, origin top-left.",
+  "type": "object",
+  "required": ["model", "source", "pages"],
+  "additionalProperties": false,
+  "properties": {
+    "model": { "const": "udip-page-model/0.1" },
+    "source": {
+      "type": "object",
+      "required": ["sha256", "file_name", "media_type", "page_count", "extractor"],
+      "additionalProperties": false,
+      "properties": {
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "file_name": { "type": ["string", "null"] },
+        "media_type": { "enum": ["application/pdf", "image/png", "image/jpeg"] },
+        "page_count": { "type": "integer", "minimum": 1 },
+        "extractor": {
+          "type": "object",
+          "required": ["name", "version"],
+          "additionalProperties": false,
+          "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+        }
+      }
+    },
+    "pages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Page" } }
+  },
+  "$defs": {
+    "BBox": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+    "Color": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+    "Page": {
+      "type": "object",
+      "required": ["number", "width", "height", "unit", "rotation", "kind", "fonts", "blocks", "drawings", "images"],
+      "additionalProperties": false,
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "const": "pt" },
+        "rotation": { "enum": [0, 90, 180, 270] },
+        "kind": { "enum": ["text", "scanned", "mixed", "empty"] },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type", "embedded"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "type": { "type": "string" }, "embedded": { "type": "boolean" } }
+          }
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "bbox", "lines"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "bbox": { "$ref": "#/$defs/BBox" },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["bbox", "spans"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "bbox": { "$ref": "#/$defs/BBox" },
+                    "spans": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": ["text", "bbox", "origin", "size", "color", "font"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "text": { "type": "string", "minLength": 1 },
+                          "bbox": { "$ref": "#/$defs/BBox" },
+                          "origin": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                          "size": { "type": "number", "exclusiveMinimum": 0 },
+                          "color": { "$ref": "#/$defs/Color" },
+                          "font": {
+                            "type": "object",
+                            "required": ["name", "subset", "bold", "italic", "monospace"],
+                            "additionalProperties": false,
+                            "properties": {
+                              "name": { "type": "string" },
+                              "subset": { "type": "boolean" },
+                              "bold": { "type": "boolean" },
+                              "italic": { "type": "boolean" },
+                              "monospace": { "type": "boolean" }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "drawings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "bbox", "stroke", "fill", "width", "rule", "dashed"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["line", "rect", "path"] },
+              "bbox": { "$ref": "#/$defs/BBox" },
+              "stroke": { "oneOf": [{ "$ref": "#/$defs/Color" }, { "type": "null" }] },
+              "fill": { "oneOf": [{ "$ref": "#/$defs/Color" }, { "type": "null" }] },
+              "width": { "type": "number", "minimum": 0 },
+              "rule": { "type": "boolean" },
+              "dashed": { "type": "boolean" }
+            }
+          }
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["bbox", "width_px", "height_px", "sha256"],
+            "additionalProperties": false,
+            "properties": {
+              "bbox": { "$ref": "#/$defs/BBox" },
+              "width_px": { "type": "integer", "minimum": 1 },
+              "height_px": { "type": "integer", "minimum": 1 },
+              "sha256": { "oneOf": [{ "type": "string", "pattern": "^[a-f0-9]{64}$" }, { "type": "null" }] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

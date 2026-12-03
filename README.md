@@ -1,5 +1,9 @@
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
+## Universal Document Intelligence Platform
+
+This repository hosts the Universal Document Intelligence Platform: it understands existing business documents, reconstructs them as reusable templates and generates new documents from data. The Rust backend in `src/` is the API layer (auth, OAuth 2.0, gateway, admin, analytics). The document engine is built in phases; start with [docs/VISION.md](docs/VISION.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/BUILD_ROADMAP.md](docs/BUILD_ROADMAP.md) and the [UDS specification](docs/UDS_SPECIFICATION.md). Run `make uds-test` for the schema conformance suite and `make test-api` for the backend tests.
+
 ## About Laravel
 
 Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:

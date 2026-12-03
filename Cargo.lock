@@ -640,13 +640,18 @@ dependencies = [
 name = "backend"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
+ "hex",
  "laravel-rust",
  "mimalloc",
  "serde",
  "serde_json",
+ "sha2",
+ "subtle",
  "thiserror",
  "tokio",
  "tracing",
+ "url",
 ]
 
 [[package]]

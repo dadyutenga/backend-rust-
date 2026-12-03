@@ -1,0 +1,23 @@
+{
+  "pages": 3,
+  "page_size": [
+    595,
+    842
+  ],
+  "strings": [
+    "INV-2026-0902",
+    "Line item 001 - spare part",
+    "Line item 060 - spare part",
+    "Page 3 of 3",
+    "1,022,175.00"
+  ],
+  "total": "1,022,175.00",
+  "table": {
+    "style": "ruled",
+    "rows": 60,
+    "columns": 4,
+    "repeated_header": true
+  },
+  "embedded_fonts": false,
+  "file": "invoice-multipage.pdf"
+}

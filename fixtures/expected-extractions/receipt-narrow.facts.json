@@ -1,0 +1,22 @@
+{
+  "pages": 1,
+  "page_size": [
+    226,
+    520
+  ],
+  "strings": [
+    "MWANGA TRADERS",
+    "TOTAL",
+    "67,500.00",
+    "Asante - Karibu tena"
+  ],
+  "total": "67,500.00",
+  "table": {
+    "style": "none",
+    "rows": 0,
+    "columns": 0
+  },
+  "embedded_fonts": false,
+  "monospace": true,
+  "file": "receipt-narrow.pdf"
+}

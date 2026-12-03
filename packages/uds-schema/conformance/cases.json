@@ -1,0 +1,833 @@
+{
+  "description": "Each case applies a minimal JSON Patch to a valid example and states the verdict every conforming validator must reach. 'path' is the JSON pointer of the offending value; an issue anywhere inside that subtree satisfies the case.",
+  "cases": [
+    {
+      "name": "valid: page size change",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/page/size",
+          "value": "Letter"
+        }
+      ],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "name": "valid: custom page size",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/page/size",
+          "value": "custom"
+        },
+        {
+          "op": "add",
+          "path": "/page/width",
+          "value": 200
+        },
+        {
+          "op": "add",
+          "path": "/page/height",
+          "value": 280
+        }
+      ],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "name": "valid: approved review with reviewer",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/provenance/review",
+          "value": {
+            "status": "approved",
+            "reviewedBy": "owner@example.com",
+            "reviewedAt": "2026-12-03T09:30:00Z"
+          }
+        }
+      ],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "name": "schema: missing schema version",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/schema"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": ""
+      }
+    },
+    {
+      "name": "schema: unsupported schema version",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/schema",
+          "value": "uds/2.0"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/schema"
+      }
+    },
+    {
+      "name": "schema: unknown element type",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/1/type",
+          "value": "carousel"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/1/type"
+      }
+    },
+    {
+      "name": "schema: unknown property on an element",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/layout/blocks/1/onclick",
+          "value": "alert(1)"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/1"
+      }
+    },
+    {
+      "name": "schema: unknown style property",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/layout/blocks/1/style/behavior",
+          "value": "x"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/1/style"
+      }
+    },
+    {
+      "name": "schema: text without content",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/layout/blocks/1/content"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/1"
+      }
+    },
+    {
+      "name": "schema: positioned element without a box",
+      "base": "certificate-positioned",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/layout/blocks/1/box"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/1"
+      }
+    },
+    {
+      "name": "schema: flow-only element in a positioned layout",
+      "base": "certificate-positioned",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/0",
+          "value": {
+            "id": "gap",
+            "type": "spacer",
+            "size": {
+              "height": 5
+            },
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 5
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/0/type"
+      }
+    },
+    {
+      "name": "schema: box on a flow element",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/layout/blocks/1/box",
+          "value": {
+            "x": 0,
+            "y": 0,
+            "width": 10,
+            "height": 10
+          }
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/1"
+      }
+    },
+    {
+      "name": "schema: box on a nested element",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/layout/blocks/3/children/0/box",
+          "value": {
+            "x": 0,
+            "y": 0,
+            "width": 10,
+            "height": 10
+          }
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/3/children/0"
+      }
+    },
+    {
+      "name": "schema: header nested in a group",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/2/children/0",
+          "value": {
+            "id": "inner-header",
+            "type": "header",
+            "children": [
+              {
+                "id": "inner-text",
+                "type": "text",
+                "content": [
+                  {
+                    "kind": "static",
+                    "text": "x"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/2/children/0"
+      }
+    },
+    {
+      "name": "schema: custom page without dimensions",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/page/size",
+          "value": "custom"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/page"
+      }
+    },
+    {
+      "name": "schema: dimensions on a standard page",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/page/width",
+          "value": 100
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/page"
+      }
+    },
+    {
+      "name": "schema: negative margin",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/page/margins/top",
+          "value": -5
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/page/margins/top"
+      }
+    },
+    {
+      "name": "schema: color that is neither hex nor a token",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/1/style/color",
+          "value": "red"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/1/style/color"
+      }
+    },
+    {
+      "name": "schema: executable expression op",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/dataSchema/fields/10/calculated",
+          "value": {
+            "op": "eval",
+            "code": "1+1"
+          }
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/dataSchema/fields/10/calculated"
+      }
+    },
+    {
+      "name": "schema: table without columns",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/5/columns",
+          "value": []
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/layout/blocks/5/columns"
+      }
+    },
+    {
+      "name": "schema: array field without item fields",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/dataSchema/fields/8/itemFields"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/dataSchema/fields/8"
+      }
+    },
+    {
+      "name": "schema: calculated field marked required",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/dataSchema/fields/10/required",
+          "value": true
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/dataSchema/fields/10"
+      }
+    },
+    {
+      "name": "schema: approved review without reviewer",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/provenance/review",
+          "value": {
+            "status": "approved"
+          }
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/provenance/review"
+      }
+    },
+    {
+      "name": "schema: review timestamp is not RFC 3339",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/provenance/review",
+          "value": {
+            "status": "approved",
+            "reviewedBy": "owner@example.com",
+            "reviewedAt": "yesterday"
+          }
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/provenance/review/reviewedAt"
+      }
+    },
+    {
+      "name": "schema: binary data embedded in an asset",
+      "base": "certificate-positioned",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/assets/seal/data",
+          "value": "iVBORw0KGgo="
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/assets/seal"
+      }
+    },
+    {
+      "name": "schema: asset URI that is a remote URL",
+      "base": "certificate-positioned",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/assets/seal/uri",
+          "value": "https://evil.example/seal.png"
+        }
+      ],
+      "expect": {
+        "stage": "schema",
+        "path": "/assets/seal/uri"
+      }
+    },
+    {
+      "name": "S001: duplicate element id",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/1/id",
+          "value": "company-logo"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S001",
+        "path": "/layout/blocks/1/id"
+      }
+    },
+    {
+      "name": "S001: duplicate column id",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/5/columns/1/id",
+          "value": "description"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S001",
+        "path": "/layout/blocks/5/columns/1/id"
+      }
+    },
+    {
+      "name": "S002: undeclared field binding",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/3/children/1/content/0/field",
+          "value": "customer.fullName"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S002",
+        "path": "/layout/blocks/3/children/1/content/0/field"
+      }
+    },
+    {
+      "name": "S002: row scope outside a table",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/3/children/1/content/0",
+          "value": {
+            "kind": "binding",
+            "field": "description",
+            "scope": "row"
+          }
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S002",
+        "path": "/layout/blocks/3/children/1/content/0/field"
+      }
+    },
+    {
+      "name": "S002: unknown item field in a table cell",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/5/columns/0/cell/0/field",
+          "value": "sku"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S002",
+        "path": "/layout/blocks/5/columns/0/cell/0/field"
+      }
+    },
+    {
+      "name": "S002: table bound to an undeclared field",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/5/dataBinding",
+          "value": "invoice.lines"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S002",
+        "path": "/layout/blocks/5/dataBinding"
+      }
+    },
+    {
+      "name": "S002: undeclared field in a calculation",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/dataSchema/fields/11/calculated/args/1/name",
+          "value": "invoice.tax"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S002",
+        "path": "/dataSchema/fields/11/calculated/args/1/name"
+      }
+    },
+    {
+      "name": "S002: undeclared field in visibleIf",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/7/visibleIf/args/0/name",
+          "value": "invoice.memo"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S002",
+        "path": "/layout/blocks/7/visibleIf/args/0/name"
+      }
+    },
+    {
+      "name": "S003: unknown asset",
+      "base": "certificate-positioned",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/6/source/asset",
+          "value": "stamp"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S003",
+        "path": "/layout/blocks/6/source/asset"
+      }
+    },
+    {
+      "name": "S004: unknown theme color",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/1/style/color",
+          "value": "$brand"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S004",
+        "path": "/layout/blocks/1/style/color"
+      }
+    },
+    {
+      "name": "S004: unknown theme font",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/1/style/fontFamily",
+          "value": "$display"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S004",
+        "path": "/layout/blocks/1/style/fontFamily"
+      }
+    },
+    {
+      "name": "S004: unknown typography style",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/layout/blocks/1/styleRef",
+          "value": "missing"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S004",
+        "path": "/layout/blocks/1/styleRef"
+      }
+    },
+    {
+      "name": "S004: unknown token inside a typography preset",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/theme/typography/title/color",
+          "value": "$brand"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S004",
+        "path": "/theme/typography/title/color"
+      }
+    },
+    {
+      "name": "S005: table bound to a scalar field",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/5/dataBinding",
+          "value": "invoice.subtotal"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S005",
+        "path": "/layout/blocks/5/dataBinding"
+      }
+    },
+    {
+      "name": "S006: i18n key missing from every locale",
+      "base": "quotation-bilingual",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/0/content/0/key",
+          "value": "quote.heading"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S006",
+        "path": "/layout/blocks/0/content/0/key"
+      }
+    },
+    {
+      "name": "S006: i18n key missing from a secondary locale",
+      "base": "quotation-bilingual",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/localization/strings/en/quote.title"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S006",
+        "path": "/layout/blocks/0/content/0/key"
+      }
+    },
+    {
+      "name": "S006: i18n used without localization",
+      "base": "quotation-bilingual",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/localization"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S006",
+        "path": "/layout/blocks/0/content/0/key"
+      }
+    },
+    {
+      "name": "S007: sum over a scalar field",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/dataSchema/fields/9/calculated/over",
+          "value": "invoice.vat"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S007",
+        "path": "/dataSchema/fields/9/calculated/over"
+      }
+    },
+    {
+      "name": "S008: image bound to a text field",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/layout/blocks/0/children/0/source/field",
+          "value": "organization.name"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S008",
+        "path": "/layout/blocks/0/children/0/source/field"
+      }
+    },
+    {
+      "name": "S009: calculation cycle",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/dataSchema/fields/9/calculated",
+          "value": {
+            "op": "field",
+            "name": "invoice.total"
+          }
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S009",
+        "path": "/dataSchema/fields/9/calculated"
+      }
+    },
+    {
+      "name": "S009: self-referencing calculation",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/dataSchema/fields/11/calculated",
+          "value": {
+            "op": "add",
+            "args": [
+              {
+                "op": "field",
+                "name": "invoice.total"
+              },
+              {
+                "op": "literal",
+                "value": 1
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S009",
+        "path": "/dataSchema/fields/11/calculated"
+      }
+    },
+    {
+      "name": "S010: duplicate field name",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/dataSchema/fields/5/name",
+          "value": "invoice.number"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S010",
+        "path": "/dataSchema/fields/5/name"
+      }
+    },
+    {
+      "name": "S010: duplicate item field name",
+      "base": "invoice-flow",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/dataSchema/fields/8/itemFields/1/name",
+          "value": "description"
+        }
+      ],
+      "expect": {
+        "stage": "semantic",
+        "code": "S010",
+        "path": "/dataSchema/fields/8/itemFields/1/name"
+      }
+    }
+  ]
+}

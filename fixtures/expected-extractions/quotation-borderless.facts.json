@@ -1,0 +1,21 @@
+{
+  "pages": 1,
+  "page_size": [
+    595,
+    842
+  ],
+  "strings": [
+    "QUOTATION",
+    "Q-2026-0457",
+    "Portland cement 50kg bag",
+    "4,757,170.00"
+  ],
+  "total": "4,757,170.00",
+  "table": {
+    "style": "borderless",
+    "rows": 5,
+    "columns": 4
+  },
+  "embedded_fonts": false,
+  "file": "quotation-borderless.pdf"
+}
