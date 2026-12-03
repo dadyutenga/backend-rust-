@@ -1,0 +1,37 @@
+{
+  "schema": "uds/1.0",
+  "id": "tpl_quotation_sw",
+  "document": { "type": "QUOTATION", "locale": "sw", "name": "Nukuu ya Bei" },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "unit": "mm",
+    "margins": { "top": 20, "right": 20, "bottom": 20, "left": 20 }
+  },
+  "variantOf": { "templateId": "tpl_quotation_en", "templateVersion": 3, "kind": "locale" },
+  "localization": {
+    "defaultLocale": "sw",
+    "strings": {
+      "sw": { "quote.title": "NUKUU YA BEI", "quote.number": "Nambari ya nukuu" },
+      "en": { "quote.title": "QUOTATION", "quote.number": "Quotation number" }
+    }
+  },
+  "dataSchema": {
+    "fields": [{ "name": "quote.number", "type": "string", "required": true }]
+  },
+  "layout": {
+    "mode": "flow",
+    "blocks": [
+      { "id": "title", "type": "text", "content": [{ "kind": "i18n", "key": "quote.title" }] },
+      {
+        "id": "number",
+        "type": "text",
+        "content": [
+          { "kind": "i18n", "key": "quote.number" },
+          { "kind": "static", "text": ": " },
+          { "kind": "binding", "field": "quote.number" }
+        ]
+      }
+    ]
+  }
+}

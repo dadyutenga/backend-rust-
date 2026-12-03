@@ -1,0 +1,276 @@
+{
+  "schema": "uds/1.0",
+  "id": "tpl_invoice_v1",
+  "document": {
+    "type": "INVOICE",
+    "locale": "en",
+    "name": "Standard Invoice",
+    "description": "Flow-layout tax invoice with a repeating line-item table."
+  },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "unit": "mm",
+    "margins": { "top": 24, "right": 18, "bottom": 20, "left": 18 }
+  },
+  "theme": {
+    "colors": { "primary": "#087A52", "text": "#202020", "muted": "#777777", "rule": "#DDDDDD" },
+    "fonts": { "body": "Inter", "heading": "Inter" },
+    "typography": {
+      "title": { "fontFamily": "$heading", "fontSize": 22, "fontWeight": 700, "color": "$primary" },
+      "label": { "fontFamily": "$body", "fontSize": 8, "color": "$muted", "textTransform": "uppercase" },
+      "body": { "fontFamily": "$body", "fontSize": 10, "color": "$text" }
+    }
+  },
+  "dataSchema": {
+    "fields": [
+      { "name": "organization.name", "type": "string", "required": true, "constraints": { "maxLength": 200 } },
+      { "name": "organization.logo", "type": "image" },
+      { "name": "invoice.number", "type": "string", "required": true, "constraints": { "maxLength": 40 } },
+      { "name": "invoice.date", "type": "date", "required": true },
+      { "name": "invoice.dueDate", "type": "date" },
+      { "name": "invoice.notes", "type": "string", "constraints": { "maxLength": 2000 } },
+      { "name": "customer.name", "type": "string", "required": true },
+      { "name": "customer.address", "type": "string" },
+      {
+        "name": "items",
+        "type": "array",
+        "required": true,
+        "constraints": { "minItems": 1, "maxItems": 500 },
+        "itemFields": [
+          { "name": "description", "type": "string", "required": true },
+          { "name": "quantity", "type": "decimal", "required": true, "constraints": { "minimum": 0, "decimalPlaces": 3 } },
+          { "name": "unitPrice", "type": "decimal", "required": true, "constraints": { "minimum": 0, "decimalPlaces": 2 } }
+        ]
+      },
+      {
+        "name": "invoice.subtotal",
+        "type": "decimal",
+        "calculated": {
+          "op": "sum",
+          "over": "items",
+          "of": {
+            "op": "mul",
+            "args": [
+              { "op": "field", "name": "quantity", "scope": "row" },
+              { "op": "field", "name": "unitPrice", "scope": "row" }
+            ]
+          }
+        }
+      },
+      {
+        "name": "invoice.vat",
+        "type": "decimal",
+        "calculated": {
+          "op": "mul",
+          "args": [{ "op": "field", "name": "invoice.subtotal" }, { "op": "literal", "value": 0.18 }]
+        }
+      },
+      {
+        "name": "invoice.total",
+        "type": "decimal",
+        "calculated": {
+          "op": "add",
+          "args": [{ "op": "field", "name": "invoice.subtotal" }, { "op": "field", "name": "invoice.vat" }]
+        }
+      }
+    ]
+  },
+  "layout": {
+    "mode": "flow",
+    "blocks": [
+      {
+        "id": "company-header",
+        "type": "header",
+        "role": "company-header",
+        "repeat": "first-page",
+        "children": [
+          {
+            "id": "company-logo",
+            "type": "image",
+            "source": { "kind": "binding", "field": "organization.logo" },
+            "size": { "width": 40, "height": 18 },
+            "fit": "contain",
+            "alt": "Company logo"
+          },
+          {
+            "id": "company-name",
+            "type": "text",
+            "styleRef": "title",
+            "content": [{ "kind": "binding", "field": "organization.name" }]
+          }
+        ]
+      },
+      {
+        "id": "invoice-title",
+        "type": "text",
+        "role": "document-title",
+        "style": { "fontFamily": "$heading", "fontSize": 16, "fontWeight": 700, "color": "$text" },
+        "content": [{ "kind": "static", "text": "INVOICE" }],
+        "provenance": { "origin": "extracted", "confidence": 0.98, "source": { "page": 1, "box": { "x": 420, "y": 60, "width": 110, "height": 22 } } }
+      },
+      {
+        "id": "invoice-meta",
+        "type": "group",
+        "role": "invoice-meta",
+        "direction": "row",
+        "gap": 8,
+        "children": [
+          {
+            "id": "meta-number",
+            "type": "text",
+            "styleRef": "body",
+            "content": [{ "kind": "static", "text": "Invoice no: " }, { "kind": "binding", "field": "invoice.number" }]
+          },
+          {
+            "id": "meta-date",
+            "type": "text",
+            "styleRef": "body",
+            "content": [
+              { "kind": "static", "text": "Date: " },
+              { "kind": "binding", "field": "invoice.date", "format": { "type": "date", "pattern": "dd MMM yyyy" } }
+            ]
+          },
+          {
+            "id": "meta-due",
+            "type": "text",
+            "styleRef": "body",
+            "visibleIf": { "op": "neq", "args": [{ "op": "field", "name": "invoice.dueDate" }, { "op": "literal", "value": null }] },
+            "content": [
+              { "kind": "static", "text": "Due: " },
+              { "kind": "binding", "field": "invoice.dueDate", "format": { "type": "date", "pattern": "dd MMM yyyy" } }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "customer",
+        "type": "group",
+        "role": "parties",
+        "children": [
+          { "id": "customer-label", "type": "text", "styleRef": "label", "content": [{ "kind": "static", "text": "Bill to" }] },
+          { "id": "customer-name", "type": "text", "styleRef": "body", "content": [{ "kind": "binding", "field": "customer.name" }] },
+          {
+            "id": "customer-address",
+            "type": "text",
+            "styleRef": "body",
+            "content": [{ "kind": "binding", "field": "customer.address", "fallback": "" }]
+          }
+        ]
+      },
+      { "id": "gap-before-items", "type": "spacer", "size": { "height": 6 } },
+      {
+        "id": "line-items",
+        "type": "table",
+        "role": "line-items",
+        "dataBinding": "items",
+        "repeatHeader": true,
+        "headerStyle": { "fontWeight": 700, "color": "#FFFFFF", "background": "$primary", "padding": { "top": 2, "bottom": 2, "left": 2, "right": 2 } },
+        "cellStyle": { "fontSize": 10, "padding": { "top": 1.5, "bottom": 1.5, "left": 2, "right": 2 } },
+        "rowSeparator": { "width": 0.2, "color": "$rule", "style": "solid", "sides": ["bottom"] },
+        "emptyState": [{ "kind": "static", "text": "No items" }],
+        "columns": [
+          {
+            "id": "description",
+            "header": [{ "kind": "static", "text": "Description" }],
+            "cell": [{ "kind": "binding", "field": "description", "scope": "row" }],
+            "width": { "mode": "fraction", "value": 3 }
+          },
+          {
+            "id": "quantity",
+            "header": [{ "kind": "static", "text": "Qty" }],
+            "cell": [{ "kind": "binding", "field": "quantity", "scope": "row", "format": { "type": "number", "decimals": 0, "thousandsSeparator": true } }],
+            "width": { "mode": "fixed", "value": 18 },
+            "align": "right"
+          },
+          {
+            "id": "unit-price",
+            "header": [{ "kind": "static", "text": "Unit price" }],
+            "cell": [{ "kind": "binding", "field": "unitPrice", "scope": "row", "format": { "type": "currency", "currency": "TZS", "decimals": 2 } }],
+            "width": { "mode": "fixed", "value": 30 },
+            "align": "right"
+          },
+          {
+            "id": "line-total",
+            "header": [{ "kind": "static", "text": "Amount" }],
+            "cell": [
+              {
+                "kind": "expression",
+                "expr": {
+                  "op": "mul",
+                  "args": [
+                    { "op": "field", "name": "quantity", "scope": "row" },
+                    { "op": "field", "name": "unitPrice", "scope": "row" }
+                  ]
+                },
+                "format": { "type": "currency", "currency": "TZS", "decimals": 2 }
+              }
+            ],
+            "width": { "mode": "fixed", "value": 32 },
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "id": "totals",
+        "type": "group",
+        "role": "totals",
+        "children": [
+          {
+            "id": "total-subtotal",
+            "type": "text",
+            "styleRef": "body",
+            "style": { "align": "right" },
+            "content": [
+              { "kind": "static", "text": "Subtotal: " },
+              { "kind": "binding", "field": "invoice.subtotal", "format": { "type": "currency", "currency": "TZS", "decimals": 2 } }
+            ]
+          },
+          {
+            "id": "total-vat",
+            "type": "text",
+            "styleRef": "body",
+            "style": { "align": "right" },
+            "content": [
+              { "kind": "static", "text": "VAT (18%): " },
+              { "kind": "binding", "field": "invoice.vat", "format": { "type": "currency", "currency": "TZS", "decimals": 2 } }
+            ]
+          },
+          {
+            "id": "total-due",
+            "type": "text",
+            "style": { "fontWeight": 700, "fontSize": 12, "align": "right", "color": "$primary" },
+            "content": [
+              { "kind": "static", "text": "Total: " },
+              { "kind": "binding", "field": "invoice.total", "format": { "type": "currency", "currency": "TZS", "decimals": 2 } }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "notes",
+        "type": "text",
+        "styleRef": "body",
+        "visibleIf": { "op": "neq", "args": [{ "op": "field", "name": "invoice.notes" }, { "op": "literal", "value": null }] },
+        "content": [{ "kind": "binding", "field": "invoice.notes" }]
+      },
+      {
+        "id": "page-footer",
+        "type": "footer",
+        "repeat": "every-page",
+        "children": [
+          { "id": "footer-rule", "type": "line", "thickness": 0.2, "color": "$rule" },
+          { "id": "footer-text", "type": "text", "styleRef": "label", "content": [{ "kind": "static", "text": "Thank you for your business" }] }
+        ]
+      }
+    ]
+  },
+  "provenance": {
+    "origin": "ai",
+    "source": { "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "fileName": "sample-invoice.pdf", "mediaType": "application/pdf", "pageCount": 1 },
+    "generator": { "name": "udip-reconstruction", "version": "0.1.0" },
+    "confidence": 0.87,
+    "review": { "status": "proposed" }
+  },
+  "compatibility": { "minCompilerVersion": "0.1.0" }
+}

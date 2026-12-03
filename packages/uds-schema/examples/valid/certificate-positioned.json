@@ -1,0 +1,79 @@
+{
+  "schema": "uds/1.0",
+  "id": "tpl_certificate_v1",
+  "document": { "type": "CERTIFICATE", "locale": "en", "name": "Certificate of Completion" },
+  "page": {
+    "size": "A4",
+    "orientation": "landscape",
+    "unit": "mm",
+    "margins": { "top": 10, "right": 10, "bottom": 10, "left": 10 }
+  },
+  "theme": {
+    "colors": { "gold": "#B8860B", "ink": "#1A1A1A" },
+    "fonts": { "display": "Playfair Display", "body": "Inter" }
+  },
+  "assets": {
+    "seal": { "kind": "image", "uri": "asset://templates/tpl_certificate_v1/seal.png", "mediaType": "image/png", "widthPx": 600, "heightPx": 600 }
+  },
+  "dataSchema": {
+    "fields": [
+      { "name": "recipient.name", "type": "string", "required": true },
+      { "name": "course.title", "type": "string", "required": true },
+      { "name": "issued.date", "type": "date", "required": true }
+    ]
+  },
+  "layout": {
+    "mode": "positioned",
+    "blocks": [
+      {
+        "id": "frame",
+        "type": "rectangle",
+        "box": { "x": 5, "y": 5, "width": 287, "height": 200 },
+        "stroke": { "width": 1.5, "color": "$gold", "style": "solid" }
+      },
+      {
+        "id": "title",
+        "type": "text",
+        "box": { "x": 30, "y": 35, "width": 237, "height": 20 },
+        "style": { "fontFamily": "$display", "fontSize": 36, "align": "center", "color": "$ink" },
+        "content": [{ "kind": "static", "text": "Certificate of Completion" }]
+      },
+      {
+        "id": "recipient",
+        "type": "text",
+        "box": { "x": 30, "y": 80, "width": 237, "height": 16 },
+        "style": { "fontFamily": "$display", "fontSize": 28, "align": "center", "color": "$gold" },
+        "content": [{ "kind": "binding", "field": "recipient.name" }]
+      },
+      {
+        "id": "course",
+        "type": "text",
+        "box": { "x": 30, "y": 105, "width": 237, "height": 10 },
+        "style": { "fontFamily": "$body", "fontSize": 14, "align": "center" },
+        "content": [{ "kind": "static", "text": "has completed " }, { "kind": "binding", "field": "course.title" }]
+      },
+      {
+        "id": "signature-line",
+        "type": "line",
+        "box": { "x": 40, "y": 165, "width": 70, "height": 0 },
+        "thickness": 0.3,
+        "color": "$ink"
+      },
+      {
+        "id": "issued",
+        "type": "text",
+        "box": { "x": 40, "y": 168, "width": 70, "height": 8 },
+        "style": { "fontSize": 10 },
+        "content": [{ "kind": "binding", "field": "issued.date", "format": { "type": "date", "pattern": "dd MMMM yyyy" } }]
+      },
+      {
+        "id": "seal-image",
+        "type": "image",
+        "box": { "x": 215, "y": 140, "width": 40, "height": 40 },
+        "source": { "kind": "asset", "asset": "seal" },
+        "fit": "contain",
+        "alt": "Official seal"
+      }
+    ]
+  }
+}

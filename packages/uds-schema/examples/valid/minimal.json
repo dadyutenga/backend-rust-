@@ -1,0 +1,17 @@
+{
+  "schema": "uds/1.0",
+  "id": "tpl_minimal_note",
+  "document": { "type": "LETTER", "locale": "en", "name": "Minimal note" },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "unit": "mm",
+    "margins": { "top": 20, "right": 20, "bottom": 20, "left": 20 }
+  },
+  "layout": {
+    "mode": "flow",
+    "blocks": [
+      { "id": "greeting", "type": "text", "content": [{ "kind": "static", "text": "Hello" }] }
+    ]
+  }
+}
